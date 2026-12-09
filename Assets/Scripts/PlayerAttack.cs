@@ -19,6 +19,7 @@ public class PlayerAttack : MonoBehaviour
     [SerializeField, Min(1)] private int normalDamage = 1;
     [SerializeField, Min(1)] private int strongDamage = 2;
     [SerializeField, Min(0.1f)] private float strongAttackCooldown = 3f;
+    [SerializeField] private ParticleSystem hitEffectPrefab;
 
     private bool isAttacking;
     private float nextStrongAttackTime;
@@ -75,7 +76,18 @@ public class PlayerAttack : MonoBehaviour
             EnemyHealth enemy = hit.GetComponentInParent<EnemyHealth>();
 
             if (enemy != null && damagedEnemies.Add(enemy))
+            {
+                if (hitEffectPrefab != null)
+                {
+                    Instantiate(
+                        hitEffectPrefab,
+                        enemy.transform.position + Vector3.up * 0.8f,
+                        Quaternion.identity
+                    );
+                }
+
                 enemy.TakeDamage(damage);
+            }
         }
 
         yield return new WaitForSeconds(Mathf.Max(0f, attackDuration - hitDelay));
